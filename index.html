@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Последний Луч: 2D-детектив о лампах, маяке и предателе, у которого нет тени.">
+<title>Последний Луч</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<section id="menu" class="screen">
+  <div class="menu-col">
+    <h1>Последний <br><span>Луч</span></h1>
+    <p class="lead">Восемь ламп на старом маяке. У кого-то из них нет тени.</p>
+    <div class="paper">
+      <h2 id="lampName"></h2>
+      <p id="lampBio"></p>
+      <p id="lampTrait"></p>
+      <div id="lamps" role="radiogroup" aria-label="Ваша лампа"></div>
+      <div class="row"><span>Роль</span><div class="seg" id="role"><button data-v="light">Хранитель</button><button data-v="evil">Мгла</button><button data-v="random">Случайно</button></div></div>
+      <div class="row"><span>Сложность</span><div class="seg" id="level"><button data-v="easy">Лёгкая</button><button data-v="mid">Средняя</button><button data-v="hard">Сложная</button></div></div>
+      <p id="levelNote"></p>
+      <div class="row end"><button id="start" class="btn">На вахту</button><button id="learn" class="btn">Обучение</button><button id="help" class="btn">Как играть</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="story" class="screen" hidden><div class="caption"><p id="storyText"></p><div class="row end"><button id="next" class="btn gold">Дальше</button><button id="skip" class="btn">Пропустить</button></div></div></section>
+
+<section id="reveal" class="screen center" hidden><canvas id="revealArt" width="640" height="420"></canvas><h2 id="revealTitle"></h2><p id="revealText"></p></section>
+
+<div id="hud" hidden>
+  <div class="top-left">
+    <div class="bar" role="img" aria-label="Накал Линзы"><i id="bar"></i><b>Накал Линзы</b></div>
+    <div id="todo"></div>
+  </div>
+  <div class="top-right"><button id="mapBtn" class="btn small">Карта <kbd>M</kbd></button><button id="pauseBtn" class="btn small">Пауза <kbd>Esc</kbd></button></div>
+  <div id="alarm" role="alert" hidden></div>
+  <div id="coach" role="status" hidden><b id="coachN"></b><p id="coachText"></p><button id="coachSkip" class="btn small">Пропустить обучение</button></div>
+  <div id="toast" role="status"></div>
+  <div class="actions" id="actions">
+    <button data-a="boiler" class="act evil">Перегреть котёл <kbd>1</kbd></button>
+    <button data-a="draft" class="act evil">Пустить сквозняк <kbd>2</kbd></button>
+    <button data-a="flash" class="act">Вспышка <kbd>F</kbd></button>
+    <button data-a="report" class="act red">Поднять тревогу <kbd>R</kbd></button>
+    <button data-a="kill" class="act red">Погасить <kbd>Q</kbd></button>
+    <button data-a="use" class="act gold">Действие <kbd>E</kbd></button>
+  </div>
+  <div id="stick" hidden><i></i></div>
+</div>
+
+<section id="mapBox" class="screen center veil" hidden><div class="paper wide"><canvas id="mini" width="1040" height="720"></canvas><div class="row end"><button class="btn" data-close="mapBox">Закрыть</button></div></div></section>
+
+<section id="task" class="screen center" hidden><div class="paper task"><div class="row"><h2 id="taskName"></h2><button class="btn small" id="taskClose">Закрыть <kbd>Esc</kbd></button></div><canvas id="taskCv" width="1200" height="760"></canvas><p id="taskHint"></p></div></section>
+
+<section id="meeting" class="screen veil" hidden>
+  <div class="board">
+    <header><h2 id="mTitle"></h2><b id="mTime"></b></header>
+    <div id="cards"></div>
+    <div id="chat" aria-live="polite"></div>
+    <div id="speak"></div>
+  </div>
+</section>
+
+<section id="eject" class="screen center" hidden><canvas id="ejectCv" width="1400" height="840"></canvas><h2 id="ejectText"></h2></section>
+
+<section id="over" class="screen center veil" hidden><h1 id="overTitle"></h1><p id="overText"></p><div id="overList"></div><div class="row"><button id="again" class="btn gold">Ещё партию</button><button id="toMenu" class="btn">В меню</button></div></section>
+
+<section id="pause" class="screen center veil" hidden><div class="paper"><h2>Пауза</h2><div class="stack"><button id="resume" class="btn gold">Продолжить</button><button id="sound" class="btn">Звук: включён</button><button id="pauseHelp" class="btn">Как играть</button><button id="quit" class="btn">Выйти в меню</button></div></div></section>
+
+<section id="helpBox" class="screen center veil" hidden><div class="paper help">
+  <h2>Как играть</h2>
+  <p><b>Хранители</b> чинят маяк: идите к янтарным стрелкам. Нашли погасшую лампу — поднимайте тревогу. На собрании назовите комнату, сверьте показания с блокнотом и накройте Мглу колпаком.</p>
+  <p><b>Мгла</b> гасит лампы без свидетелей, ходит через зеркала и ломает маяк. После нападения за вами тянется копоть, не показывайтесь.</p>
+  <p><b>Вспышка правды.</b> За три починки Хранитель получает один заряд: подойдите к лампе и проверьте её тень.</p>
+  <p><b>Боты помнят, где вас видели.</b> Соврёте про комнату — могут поймать. Характер каждого виден на собрании, если нажать на лампу. Обвините честную лампу — вам станут меньше верить.</p>
+  <dl><dt><kbd>WASD</kbd> или стрелки</dt><dd>ходить</dd><dt><kbd>E</kbd></dt><dd>чинить, звонить в колокол, пройти в зеркало</dd><dt><kbd>R</kbd> <kbd>Q</kbd> <kbd>F</kbd></dt><dd>тревога, погасить, вспышка</dd><dt>Телефон</dt><dd>ведите пальцем по экрану, действия справа</dd></dl>
+  <div class="row end"><button class="btn gold" data-close="helpBox">Понятно</button></div>
+</div></section>
+
+<script src="js/map.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/art.js"></script>
+<script src="js/tasks.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/lesson.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
